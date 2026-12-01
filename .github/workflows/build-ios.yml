@@ -1,0 +1,38 @@
+name: Build iOS (unsigned)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Pod install (only if the project uses CocoaPods)
+        run: |
+          if [ -f ios/Podfile ]; then (cd ios && pod install); else echo "No Podfile (Swift Package Manager)"; fi
+      - run: flutter analyze
+      - run: flutter test
+      # Signing: add certificates/profiles via GitHub Secrets later and drop --no-codesign.
+      - run: flutter build ios --release --no-codesign
+      - name: Package IPA
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr '+' '-')
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry "VidGlass-iOS-Unsigned-${VERSION}.ipa" Payload
+          unzip -l "VidGlass-iOS-Unsigned-${VERSION}.ipa" | grep -q "Payload/Runner.app/Info.plist" \
+            || { echo "Invalid IPA structure"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidGlass-iOS-Unsigned
+          path: VidGlass-iOS-Unsigned-*.ipa
+          if-no-files-found: error

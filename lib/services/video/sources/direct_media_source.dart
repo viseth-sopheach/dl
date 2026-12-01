@@ -1,9 +1,9 @@
-import '../../../../core/errors/failure.dart';
-import '../../../../core/errors/result.dart';
-import '../../../../data/models/video_format.dart';
-import '../../../../data/models/video_info.dart';
-import '../../../../data/models/video_platform.dart';
-import '../../../../data/models/video_quality.dart';
+import '../../../core/errors/failure.dart';
+import '../../../core/errors/result.dart';
+import '../../../data/models/video_format.dart';
+import '../../../data/models/video_info.dart';
+import '../../../data/models/video_platform.dart';
+import '../../../data/models/video_quality.dart';
 import '../http_fetcher.dart';
 import '../video_source.dart';
 
